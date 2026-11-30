@@ -1,11 +1,15 @@
-import { useEffect, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { createJob, listJobs, type Job } from "./api";
+import JobCard from "./JobCard";
 
 export default function App() {
   const [jobs, setJobs] = useState<Job[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [url, setUrl] = useState("");
   const [submitting, setSubmitting] = useState(false);
+  const updateJob = useCallback((updated:Job) => {
+    setJobs((prev) => prev.map((j) => (j.id === updated.id ? updated : j)));
+  }, []);
 
   useEffect(() => {
     listJobs()
@@ -52,9 +56,7 @@ export default function App() {
 
       <ul>
         {jobs.map((job) => (
-          <li key={job.id}>
-            {job.playlist_title ?? job.url}: {job.status} ({job.overall_percent}%)
-          </li>
+          <JobCard key={job.id} job={job} onUpdate={updateJob} />
         ))}
       </ul>
     </main>
