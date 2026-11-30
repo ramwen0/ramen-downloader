@@ -13,7 +13,7 @@ class Job:
         self.id = uuid.uuid4().hex[:12]
         self.url = url
         self.downloader = downloader
-        self.creatd_at = time.time()
+        self.created_at = time.time()
 
         self._lock = threading.Lock()
         self._version = 0
