@@ -54,6 +54,11 @@ def create_app(manager: Optional[JobManager] = None) -> FastAPI:
     def read_job(job_id: str):
         return get_job_or_404(job_id).snapshot()
 
+    @app.post("/api/jobs/{job_id}/cancel")
+    def cancel_job(job_id: str):
+        get_job_or_404(job_id)
+        return manager.cancel(job_id).snapshot()
+
     @app.post("/api/jobs/{job_id}/events")
     async def job_events(job_id:str, request:Request):
         job = get_job_or_404(job_id)

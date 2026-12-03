@@ -57,3 +57,9 @@ export function watchJob(id:string, onUpdate: (job:Job) => void): () => void {
     }
     return () => source.close();
 }
+
+export async function cancelJob(id:string): Promise<Job> {
+  const resp = await fetch(`/api/jobs/${id}/cancel`, { method: "POST" });
+  if (!resp.ok) throw new Error(await errorMessage(resp));
+  return (await resp.json() as Job);
+}

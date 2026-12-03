@@ -1,5 +1,5 @@
-import { useEffect } from "react";
-import { isFinished, watchJob, type Job } from "./api";
+import { useEffect, useState } from "react";
+import { isFinished, watchJob, cancelJob, type Job } from "./api";
 
 interface Props {
     job: Job;
@@ -8,6 +8,16 @@ interface Props {
 
 export default function JobCard({ job, onUpdate}: Props) {
     const finished = isFinished(job);
+    const [cancelling, setCancelling] = useState(false);
+
+    async function handleCancel() {
+        setCancelling(true);
+        try {
+            onUpdate(await cancelJob(job.id));
+        } finally {
+            setCancelling(false);
+        }
+    }
 
     useEffect(() => {
     if (finished) return;
@@ -26,6 +36,11 @@ export default function JobCard({ job, onUpdate}: Props) {
                 <progress value={job.overall_percent} max={100} /> {job.overall_percent}%
             </div>
             {job.error && <div>Error: {job.error}</div>}
+            {!finished && (
+                <button onClick={handleCancel} disabled={cancelling}>
+                    Cancel
+                </button>
+            )}
         </li>
     );
 }
